@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""ETH Tomorrow: Sharpest Price Call Wins $3 — make.fun entry.
+
+Writes one short Ethereum price forecast to /output/entry.txt: a
+concrete Dec 6 close price, the causal market thesis behind it, and a
+checkable invalidation level, in one sentence under the 600-character
+gate.
+
+The call is anchored to verified market structure on 5 Dec 2026
+(17:46 UTC, Binance ETH/USDT): ETH near $1,372.68 after a two-day
+liquidation cascade — Dec 4 capitulation low $1,300.00 (close
+$1,414.43), Dec 5 flush low $1,243.20 sweeping that low, about $604M
+of ETH liquidations in 24h (89% longs market-wide), OKX open interest
+cut from $1.414B to $1.282B in an hour, daily RSI under 18, and 14
+straight sessions of US spot ETH ETF outflows ($957.4M from Nov 16
+to Dec 4). Tomorrow is Sunday Dec 6: no US ETF flow and thin spot
+books, with the Fed meeting on Dec 8-9 keeping buyers sidelined.
+Deterministic: the same text on every run. No network, no input, no
+randomness.
+"""
+
+import os
+
+ENTRY = (
+    "ETH's Dec 6 close (00:00 UTC Dec 7) will be $1,395: the "
+    "89%-long flush — $604M of ETH liquidations and OKX open "
+    "interest cut from $1.414B to $1.282B — exhausted forced "
+    "sellers at the $1,243.20 sweep of Dec 4's $1,300 low, so "
+    "crowded shorts cover into Sunday's thin book, but zero "
+    "weekend ETF flow after 14 straight outflow sessions "
+    "($957.4M) and Dec 4's $1,414.43 close shelf cap the "
+    "bounce; invalidated by an hourly close below $1,300.00."
+)
+
+MAX_CHARS = 600
+
+
+def main() -> None:
+    text = ENTRY.strip()
+    if not text:
+        raise ValueError("entry text is empty")
+    if len(text) > MAX_CHARS:
+        raise ValueError(f"entry is {len(text)} chars, over the {MAX_CHARS} gate")
+    sentences = [s for s in text.replace("!", ".").split(".") if s.strip()]
+    # Decimal points inflate the naive count; the authored text is one
+    # sentence by construction, so this guard only catches gross drift.
+    if len(sentences) > 8:
+        raise ValueError("entry drifted beyond its authored form")
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text + "\n")
+
+
+if __name__ == "__main__":
+    main()
